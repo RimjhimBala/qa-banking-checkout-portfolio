@@ -1,0 +1,22 @@
+# Test Cases: Digital Banking & Checkout Web Application
+
+| Test ID | Module | Test Scenario | Preconditions | Test Steps | Expected Result | Priority | Status |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| TC_01 | Authentication | Valid user login | Active user account exists | 1. Enter valid username/email → 2. Enter valid password → 3. Click Login | User is redirected to the dashboard; account balance and name load accurately. | High | Pass |
+| TC_02 | Authentication | Login with invalid password | Active user account exists | 1. Enter valid username → 2. Enter incorrect password → 3. Click Login | Login fails; generic error message displays ("Invalid credentials") without exposing which field failed. | High | Pass |
+| TC_03 | Authentication | Login with empty required fields | User is on login page | 1. Leave username & password blank → 2. Click Login | Inline validation highlights both fields; form is not submitted. | Medium | Pass |
+| TC_04 | Authentication | Session timeout after inactivity | User is logged in | 1. Remain idle past timeout threshold (e.g., 15 mins) → 2. Click any dashboard link | Session expires; user is redirected to login screen with a session-expired notice. | High | Pass |
+| TC_05 | Authentication | Logout clears session | User is logged in | 1. Click Logout → 2. Press browser Back button | User returns to login page; pressing Back does not reload cached account data. | High | Pass |
+| TC_06 | Dashboard | Transaction search by keyword | User has >= 5 past transactions | 1. Navigate to Transactions → 2. Enter payee name in Search → 3. Submit | Only matching transactions are displayed. | Medium | Pass |
+| TC_07 | Dashboard | Date range filter validation | User has transactions across months | 1. Set Start Date after End Date → 2. Click Apply Filter | Validation error displays ("Start date cannot be after end date"). | Medium | Pass |
+| TC_08 | Beneficiary | Add valid beneficiary | User is logged in | 1. Go to Beneficiaries -> Add → 2. Fill Name, Account No., IFSC → 3. Submit & verify | Beneficiary is saved and appears in the active payee list. | High | Pass |
+| TC_09 | Beneficiary | Reject duplicate beneficiary | Beneficiary already exists | 1. Attempt to add same Account No. + IFSC again | System blocks duplicate entry and displays "Beneficiary already exists." | Medium | Pass |
+| TC_10 | Transfer | Valid fund transfer (positive) | Balance >= ₹5,000; active payee | 1. Select payee → 2. Enter ₹1,000 → 3. Enter valid OTP → 4. Confirm | Transfer succeeds; receipt/reference ID generates; balance deducts by ₹1,000. | Critical | Pass |
+| TC_11 | Transfer | Zero or negative transfer amount | Active payee selected | 1. Enter 0 or -500 → 2. Click Proceed | Validation error displays ("Amount must be greater than zero"); button blocked. | High | Pass |
+| TC_12 | Transfer | Insufficient balance transfer | Account balance is ₹500 | 1. Enter ₹2,000 → 2. Click Proceed | Transfer is rejected with "Insufficient funds" message; balance remains ₹500. | Critical | Pass |
+| TC_13 | Transfer | Exceed daily transfer limit | Daily limit is ₹50,000 | 1. Enter ₹55,000 → 2. Click Proceed | System blocks transaction and shows daily limit threshold message. | High | Pass |
+| TC_14 | Transfer | Invalid OTP on confirmation | Transfer initiated | 1. Enter incorrect 6-digit OTP → 2. Click Verify | Verification fails; clear error shown; remaining attempt count updates. | High | Pass |
+| TC_15 | Transfer | Double-click submit button | Valid transfer ready to submit | 1. Double-click Confirm Transfer rapidly | Submit button disables on first click; only one transaction record is created (verified in SQL). | Critical | Fail (See BUG-01) |
+| TC_16 | Database / SQL | Verify transaction log integrity | TC_10 completed | 1. Query transactions table by reference ID | Single record exists with exact amount, status = SUCCESS, and UTC timestamp. | High | Pass |
+| TC_17 | UI / Cross-Browser | Responsive layout check | Chrome, Edge, Firefox open | 1. Open Login, Dashboard & Transfer pages on all 3 browsers | No overlapping text, broken buttons, or horizontal scrollbars at 1366x768 / 1920x1080. | Low | Fail (See BUG-03) |
+| TC_18 | Receipt | Download transaction receipt | TC_10 completed | 1. Click Download Receipt (PDF) on confirmation page | PDF downloads cleanly with matching Reference ID, date, payee, and amount. | Medium | Pass |
